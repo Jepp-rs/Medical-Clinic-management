@@ -1,0 +1,189 @@
+<!-- Created with Jaspersoft Studio version 7.0.8.final using JasperReports Library version 7.0.8-6f896111  -->
+<jasperReport name="HistorialClinico" language="java" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="141a59bb-b6a3-41c7-96fb-28cd68ee241c">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="ClinicaMedicaDB"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<parameter name="dni" class="java.lang.String"/>
+	<query language="sql"><![CDATA[SELECT 
+    p.nombre, 
+    p.apellido, 
+    p.dni, 
+    h.fecha_consulta, 
+    h.motivo_consulta, 
+    h.antecedentes_personales, 
+    h.antecedentes_familiares, 
+    h.tension_arterial, 
+    h.frecuencia_cardiaca, 
+    h.temperatura, 
+    h.peso_kg, 
+    h.talla_cm, 
+    h.diagnostico, 
+    h.tratamiento, 
+    h.observaciones 
+FROM pacientes p
+JOIN historial_clinico h ON p.id_paciente = h.id_paciente
+WHERE p.dni = $P{dni}]]></query>
+	<field name="nombre" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="nombre"/>
+		<property name="com.jaspersoft.studio.field.label" value="nombre"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="pacientes"/>
+	</field>
+	<field name="apellido" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="apellido"/>
+		<property name="com.jaspersoft.studio.field.label" value="apellido"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="pacientes"/>
+	</field>
+	<field name="fecha_consulta" class="java.sql.Date">
+		<property name="com.jaspersoft.studio.field.name" value="fecha_consulta"/>
+		<property name="com.jaspersoft.studio.field.label" value="fecha_consulta"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="historial_clinico"/>
+	</field>
+	<field name="dni" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="dni"/>
+		<property name="com.jaspersoft.studio.field.label" value="dni"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="pacientes"/>
+	</field>
+	<field name="motivo_consulta" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="motivo_consulta"/>
+		<property name="com.jaspersoft.studio.field.label" value="motivo_consulta"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="historial_clinico"/>
+	</field>
+	<field name="antecedentes_personales" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="antecedentes_personales"/>
+		<property name="com.jaspersoft.studio.field.label" value="antecedentes_personales"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="historial_clinico"/>
+	</field>
+	<field name="antecedentes_familiares" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="antecedentes_familiares"/>
+		<property name="com.jaspersoft.studio.field.label" value="antecedentes_familiares"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="historial_clinico"/>
+	</field>
+	<field name="tension_arterial" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="tension_arterial"/>
+		<property name="com.jaspersoft.studio.field.label" value="tension_arterial"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="historial_clinico"/>
+	</field>
+	<field name="frecuencia_cardiaca" class="java.lang.Integer">
+		<property name="com.jaspersoft.studio.field.name" value="frecuencia_cardiaca"/>
+		<property name="com.jaspersoft.studio.field.label" value="frecuencia_cardiaca"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="historial_clinico"/>
+	</field>
+	<field name="temperatura" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="temperatura"/>
+		<property name="com.jaspersoft.studio.field.label" value="temperatura"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="historial_clinico"/>
+	</field>
+	<field name="peso_kg" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="peso_kg"/>
+		<property name="com.jaspersoft.studio.field.label" value="peso_kg"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="historial_clinico"/>
+	</field>
+	<field name="talla_cm" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="talla_cm"/>
+		<property name="com.jaspersoft.studio.field.label" value="talla_cm"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="historial_clinico"/>
+	</field>
+	<field name="diagnostico" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="diagnostico"/>
+		<property name="com.jaspersoft.studio.field.label" value="diagnostico"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="historial_clinico"/>
+	</field>
+	<field name="tratamiento" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="tratamiento"/>
+		<property name="com.jaspersoft.studio.field.label" value="tratamiento"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="historial_clinico"/>
+	</field>
+	<field name="observaciones" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="observaciones"/>
+		<property name="com.jaspersoft.studio.field.label" value="observaciones"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="historial_clinico"/>
+	</field>
+	<background splitType="Stretch"/>
+	<title height="92" splitType="Stretch">
+		<element kind="staticText" uuid="d23ed6cd-5269-4563-8d3a-967ee974d0bf" x="-11" y="0" width="555" height="60" fontSize="40.0">
+			<text><![CDATA[HISTORIAL CLÍNICO]]></text>
+		</element>
+		<element kind="textField" uuid="e0a05e6a-0c81-4c81-a646-7b8f015de694" x="-10" y="49" width="100" height="30" fontSize="14.0">
+			<expression><![CDATA[$F{nombre}]]></expression>
+		</element>
+		<element kind="textField" uuid="8b3bbecd-4dea-46e6-b712-88bacb9ccdf5" x="105" y="50" width="115" height="30" fontSize="14.0">
+			<expression><![CDATA[$F{apellido}]]></expression>
+		</element>
+		<element kind="textField" uuid="4f3df64d-20f1-4556-af2e-8f3040908af0" x="240" y="50" width="100" height="30" fontSize="14.0">
+			<expression><![CDATA[$F{dni}]]></expression>
+		</element>
+		<element kind="textField" uuid="d358c8d9-4bfe-4560-9d7a-cdc375f96d13" x="444" y="0" width="100" height="30">
+			<expression><![CDATA[$F{fecha_consulta}]]></expression>
+		</element>
+	</title>
+	<columnHeader height="340" splitType="Stretch">
+		<element kind="textField" uuid="e1135001-31e0-47a8-914a-e7d413dc7e40" x="160" y="0" width="50" height="10">
+			<expression><![CDATA[$F{diagnostico}]]></expression>
+		</element>
+		<element kind="textField" uuid="372a4056-fea4-4ee5-b0f6-6ce16554334d" x="180" y="-1" width="301" height="30">
+			<expression><![CDATA[$F{motivo_consulta}]]></expression>
+		</element>
+		<element kind="textField" uuid="04036757-e629-4814-86eb-739dc1eced15" x="180" y="30" width="301" height="30">
+			<expression><![CDATA[$F{antecedentes_personales}]]></expression>
+		</element>
+		<element kind="textField" uuid="bb3fe998-2ab3-4658-95e8-f3733d2e1057" x="180" y="60" width="301" height="30">
+			<expression><![CDATA[$F{antecedentes_familiares}]]></expression>
+		</element>
+		<element kind="textField" uuid="5072f37d-fc7d-4dfe-b727-8da1574d8be8" x="180" y="90" width="301" height="30">
+			<expression><![CDATA[$F{tension_arterial}]]></expression>
+		</element>
+		<element kind="textField" uuid="3f58a4ca-7d67-4cbd-8206-de828e6e27f1" x="180" y="120" width="301" height="30">
+			<expression><![CDATA[$F{frecuencia_cardiaca}]]></expression>
+		</element>
+		<element kind="textField" uuid="0bb319dc-30b1-4834-81ee-01d2dbe0272f" x="180" y="150" width="301" height="30">
+			<expression><![CDATA[$F{temperatura}]]></expression>
+		</element>
+		<element kind="textField" uuid="45c5500e-c8d7-4b2a-985f-35dc7fb33dc8" x="180" y="180" width="301" height="30">
+			<expression><![CDATA[$F{peso_kg}]]></expression>
+		</element>
+		<element kind="textField" uuid="09c1bb65-6776-4a7a-89c2-e24a17d796e7" x="180" y="210" width="301" height="30">
+			<expression><![CDATA[$F{talla_cm}]]></expression>
+		</element>
+		<element kind="textField" uuid="65cd953c-a3ed-4129-9b33-89dda54ca9a4" x="180" y="240" width="301" height="30">
+			<expression><![CDATA[$F{diagnostico}]]></expression>
+		</element>
+		<element kind="textField" uuid="246ebe8e-8824-4f19-af7c-9f0a7edbc58c" x="180" y="270" width="301" height="30">
+			<expression><![CDATA[$F{tratamiento}]]></expression>
+		</element>
+		<element kind="textField" uuid="7a3d009b-2917-48a2-9af8-d5261b1d3d96" x="180" y="300" width="301" height="30">
+			<expression><![CDATA[$F{observaciones}]]></expression>
+		</element>
+		<element kind="staticText" uuid="90be5144-def8-4a20-8865-8603bc35b920" x="-10" y="-1" width="170" height="30">
+			<text><![CDATA[Motivo de consulta:]]></text>
+		</element>
+		<element kind="staticText" uuid="aea578bc-2741-400f-a570-b02caaa7aec9" x="-10" y="30" width="170" height="30">
+			<text><![CDATA[Antecedentes personales:]]></text>
+		</element>
+		<element kind="staticText" uuid="625ef226-2542-4e4d-89cf-23466f191727" x="-10" y="60" width="170" height="30">
+			<text><![CDATA[Antecedentes familiares:]]></text>
+		</element>
+		<element kind="staticText" uuid="c7bc4706-8e7b-49c3-8c14-c6d3080d7c9f" x="-10" y="91" width="170" height="30">
+			<text><![CDATA[Tensión arterial:]]></text>
+		</element>
+		<element kind="staticText" uuid="b88d5191-e0fe-409b-b2af-341d63add0bd" x="-10" y="181" width="170" height="30">
+			<text><![CDATA[Peso (kg):]]></text>
+		</element>
+		<element kind="staticText" uuid="fb2d0760-ea92-44d2-8f3c-c8571539ece2" x="-10" y="120" width="170" height="30">
+			<text><![CDATA[Frecuencia cardíaca:]]></text>
+		</element>
+		<element kind="staticText" uuid="99d9e459-3e29-49ab-8195-277cbc239244" x="-10" y="151" width="170" height="30">
+			<text><![CDATA[Temperatura]]></text>
+		</element>
+		<element kind="staticText" uuid="70d46dc3-49b1-41ea-a600-bb657561c65c" x="-10" y="212" width="170" height="30">
+			<text><![CDATA[Talla (m):]]></text>
+		</element>
+		<element kind="staticText" uuid="c7dd29a8-898f-4a99-89ae-69cfb3fe2b22" x="-10" y="270" width="170" height="30">
+			<text><![CDATA[Tratamiento:]]></text>
+		</element>
+		<element kind="staticText" uuid="a1922bd7-6b8b-4301-9ea7-00a9f227b0b6" x="-10" y="240" width="170" height="30">
+			<text><![CDATA[Diagnósticos:]]></text>
+		</element>
+		<element kind="staticText" uuid="f89cb665-73f7-4a69-9543-e7342e3e8cca" x="-10" y="301" width="170" height="30">
+			<text><![CDATA[Observaciones:]]></text>
+		</element>
+	</columnHeader>
+</jasperReport>

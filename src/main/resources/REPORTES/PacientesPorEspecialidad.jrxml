@@ -1,0 +1,42 @@
+<!-- Created with Jaspersoft Studio version 7.0.8.final using JasperReports Library version 7.0.8-6f896111  -->
+<jasperReport name="PacientesPorEspecialidad" language="java" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="f0a7c003-9770-4671-b645-017c52fa43d1">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="ClinicaMedicaDB"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.property.dataset.dialog.DatasetDialog.sash.w1" value="652"/>
+	<property name="com.jaspersoft.studio.property.dataset.dialog.DatasetDialog.sash.w2" value="348"/>
+	<query language="sql"><![CDATA[SELECT e.nombre AS especialidad,
+       COUNT(DISTINCT p.id_paciente) AS total_pacientes
+FROM especialidades e
+LEFT JOIN medicos m ON m.id_especialidad = e.id_especialidad
+LEFT JOIN citas c ON c.id_medico = m.id_medico
+LEFT JOIN pacientes p ON p.id_paciente = c.id_paciente
+GROUP BY e.id_especialidad, e.nombre
+ORDER BY total_pacientes DESC]]></query>
+	<field name="especialidad" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="nombre"/>
+		<property name="com.jaspersoft.studio.field.label" value="especialidad"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="especialidades"/>
+	</field>
+	<field name="total_pacientes" class="java.lang.Long">
+		<property name="com.jaspersoft.studio.field.name" value="total_pacientes"/>
+		<property name="com.jaspersoft.studio.field.label" value="total_pacientes"/>
+	</field>
+	<background splitType="Stretch"/>
+	<title height="410" splitType="Stretch">
+		<element kind="staticText" uuid="d3c50a73-bb6d-4c4f-9fd3-fc7eb236ebe0" x="-10" y="0" width="555" height="30" fontSize="19.0" bold="true" hTextAlign="Center">
+			<text><![CDATA[PACIENTES POR ESPECIALIDAD]]></text>
+		</element>
+		<element kind="chart" uuid="f2f25c9c-1da7-4d17-bbca-aef5e09145d3" x="76" y="50" width="382" height="338" evaluationTime="Report" chartType="pie">
+			<dataset kind="pie">
+				<series>
+					<keyExpression><![CDATA[$F{especialidad}]]></keyExpression>
+					<valueExpression><![CDATA[$F{total_pacientes}]]></valueExpression>
+					<labelExpression><![CDATA[$F{especialidad}]]></labelExpression>
+				</series>
+			</dataset>
+			<plot>
+				<itemLabel/>
+			</plot>
+		</element>
+	</title>
+</jasperReport>

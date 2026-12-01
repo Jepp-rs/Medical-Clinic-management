@@ -1,0 +1,125 @@
+<!-- Created with Jaspersoft Studio version 7.0.8.final using JasperReports Library version 7.0.8-6f896111  -->
+<jasperReport name="ReporteGeneral" language="java" pageWidth="595" pageHeight="842" columnWidth="535" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="0" uuid="e9bb1a27-f975-4aa4-98f9-75524c5daafa">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="ClinicaMedicaDB"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<style name="Title" fontName="Arial" fontSize="26.0" bold="true"/>
+	<style name="SubTitle" forecolor="#666666" fontName="Arial" fontSize="18.0"/>
+	<style name="Column header" forecolor="#FFFFFF" fontName="Arial" fontSize="12.0" bold="true"/>
+	<style name="Detail" fontName="Arial" fontSize="12.0"/>
+	<query language="sql"><![CDATA[SELECT * FROM pacientes ORDER BY id_paciente DESc
+]]></query>
+	<field name="id_paciente" class="java.lang.Integer">
+		<property name="com.jaspersoft.studio.field.name" value="id_paciente"/>
+		<property name="com.jaspersoft.studio.field.label" value="id_paciente"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="pacientes"/>
+	</field>
+	<field name="dni" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="dni"/>
+		<property name="com.jaspersoft.studio.field.label" value="dni"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="pacientes"/>
+	</field>
+	<field name="nombre" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="nombre"/>
+		<property name="com.jaspersoft.studio.field.label" value="nombre"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="pacientes"/>
+	</field>
+	<field name="apellido" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="apellido"/>
+		<property name="com.jaspersoft.studio.field.label" value="apellido"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="pacientes"/>
+	</field>
+	<field name="telefono" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="telefono"/>
+		<property name="com.jaspersoft.studio.field.label" value="telefono"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="pacientes"/>
+	</field>
+	<field name="correo" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="correo"/>
+		<property name="com.jaspersoft.studio.field.label" value="correo"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="pacientes"/>
+	</field>
+	<field name="fecha_nacimiento" class="java.sql.Date">
+		<property name="com.jaspersoft.studio.field.name" value="fecha_nacimiento"/>
+		<property name="com.jaspersoft.studio.field.label" value="fecha_nacimiento"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="pacientes"/>
+	</field>
+	<field name="grupo_sanguineo" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="grupo_sanguineo"/>
+		<property name="com.jaspersoft.studio.field.label" value="grupo_sanguineo"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="pacientes"/>
+	</field>
+	<field name="peso" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="peso"/>
+		<property name="com.jaspersoft.studio.field.label" value="peso"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="pacientes"/>
+	</field>
+	<field name="altura" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="altura"/>
+		<property name="com.jaspersoft.studio.field.label" value="altura"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="pacientes"/>
+	</field>
+	<background height="822" splitType="Stretch"/>
+	<title height="152" splitType="Stretch">
+		<element kind="staticText" uuid="524767a9-e7e5-4041-9b08-5a7210b38e22" x="0" y="50" width="555" height="60" fontName="SansSerif" fontSize="42.0" bold="true" italic="false" underline="true" hTextAlign="Center" vTextAlign="Top" style="Title">
+			<property name="com.jaspersoft.studio.element.name" value="REPORTE GENERAL"/>
+			<text><![CDATA[REPORTE DE PACIENTES]]></text>
+		</element>
+		<element kind="textField" uuid="f8570c2f-4404-4725-885a-4eb3c26abb4a" x="390" y="10" width="131" height="20" forecolor="#000000" fontName="SansSerif" fontSize="12.0" pattern="EEEEE dd MMMMM yyyy" bold="false" hTextAlign="Right" style="Column header">
+			<expression><![CDATA[new java.util.Date()]]></expression>
+		</element>
+	</title>
+	<pageHeader splitType="Stretch"/>
+	<columnHeader height="55" splitType="Stretch">
+		<element kind="staticText" uuid="ed02ea3c-13b8-45c4-b333-55a9481ae1fb" x="2" y="30" width="100" height="20" fontSize="13.0" bold="true">
+			<text><![CDATA[DNI]]></text>
+		</element>
+		<element kind="staticText" uuid="52d151b0-3f3a-4b07-9ae4-8fc4d2714c59" x="80" y="30" width="100" height="20" fontSize="13.0" bold="true">
+			<text><![CDATA[NOMBRE]]></text>
+		</element>
+		<element kind="staticText" uuid="d6abd49f-96fe-48d3-8553-0d80a851115d" x="180" y="30" width="100" height="20" fontSize="13.0" bold="true">
+			<text><![CDATA[APELLIDO]]></text>
+		</element>
+		<element kind="staticText" uuid="fce324aa-31f5-453a-a957-28bc6f740c75" x="2" y="-2" width="267" height="20" forecolor="#000000" fontName="SansSerif" fontSize="13.0" bold="true" style="Column header">
+			<text><![CDATA[ULTIMOS PACIENTES AGREGADOS]]></text>
+		</element>
+		<element kind="staticText" uuid="93047b26-407c-48c6-a71b-bed212e116e7" x="284" y="30" width="100" height="20" fontSize="13.0" bold="true">
+			<text><![CDATA[TELEFONO]]></text>
+		</element>
+		<element kind="staticText" uuid="321d41c9-c2a5-4c3f-b88a-37f4c1885750" x="384" y="30" width="100" height="20" fontSize="13.0" bold="true">
+			<text><![CDATA[CORREO]]></text>
+		</element>
+	</columnHeader>
+	<detail>
+		<band height="35" splitType="Stretch">
+			<element kind="line" uuid="2b97af27-2a1e-491f-a0f4-b2549a3510ee" x="-20" y="6" width="575" height="1" positionType="FixRelativeToBottom">
+				<pen lineWidth="0.5" lineColor="#999999"/>
+			</element>
+			<element kind="textField" uuid="7e7f44e1-ba0e-436b-9319-e8dc74def3c8" x="0" y="7" width="80" height="14" bold="true">
+				<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="eefb28f7-0779-490c-9808-b3a3f3869d5a"/>
+				<expression><![CDATA[$F{dni}]]></expression>
+			</element>
+			<element kind="textField" uuid="8c4cdad6-48b6-485f-844f-2ea53123a8f2" x="80" y="7" width="100" height="14">
+				<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="5a3a4837-0c26-494e-beaa-5d03ee66ba8c"/>
+				<expression><![CDATA[$F{nombre}]]></expression>
+			</element>
+			<element kind="textField" uuid="d7002fa6-fb48-4c92-9f0c-ecc92ce618a9" x="180" y="7" width="89" height="14">
+				<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="530e243c-6cd9-4b3e-9e19-05237b06f428"/>
+				<expression><![CDATA[$F{apellido}]]></expression>
+			</element>
+			<element kind="textField" uuid="1499cd02-16d3-4013-9b06-873392bf1b66" x="280" y="6" width="100" height="14">
+				<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="393aad73-850a-44bf-8472-bc04537bab3c"/>
+				<expression><![CDATA[$F{telefono}]]></expression>
+			</element>
+			<element kind="textField" uuid="2759c142-dbd8-472b-a0b3-bec0c53821af" x="380" y="7" width="175" height="14">
+				<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="1a90cac6-e675-4862-ba24-c3b24e351cd4"/>
+				<expression><![CDATA[$F{correo}]]></expression>
+			</element>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+		</band>
+	</detail>
+	<columnFooter splitType="Stretch"/>
+	<pageFooter height="100" splitType="Stretch">
+		<property name="com.jaspersoft.studio.unit.height" value="px"/>
+	</pageFooter>
+	<summary splitType="Stretch"/>
+</jasperReport>

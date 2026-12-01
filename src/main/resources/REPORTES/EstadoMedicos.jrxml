@@ -1,0 +1,40 @@
+<!-- Created with Jaspersoft Studio version 7.0.8.final using JasperReports Library version 7.0.8-6f896111  -->
+<jasperReport name="EstadoMedicos" language="java" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="774b52c2-5c6a-4360-a65f-53956542d218">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="ClinicaMedicaDB"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<query language="sql"><![CDATA[SELECT 
+    estado, 
+    COUNT(*) AS total_medicos
+FROM medicos
+GROUP BY estado
+ORDER BY estado;]]></query>
+	<field name="estado" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="estado"/>
+		<property name="com.jaspersoft.studio.field.label" value="estado"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="medicos"/>
+	</field>
+	<field name="total_medicos" class="java.lang.Long">
+		<property name="com.jaspersoft.studio.field.name" value="total_medicos"/>
+		<property name="com.jaspersoft.studio.field.label" value="total_medicos"/>
+	</field>
+	<background splitType="Stretch"/>
+	<title height="79" splitType="Stretch">
+		<element kind="staticText" uuid="399917ed-3ef8-4dbd-a14b-e7771333b446" x="170" y="24" width="200" height="30" fontSize="16.0">
+			<text><![CDATA[ESTADO DE LOS MEDICOS]]></text>
+		</element>
+	</title>
+	<pageHeader height="517" splitType="Stretch">
+		<element kind="chart" uuid="751c9a70-d7d8-4326-a198-5bf34bff8666" x="37" y="10" width="480" height="430" evaluationTime="Report" chartType="pie">
+			<dataset kind="pie">
+				<series>
+					<keyExpression><![CDATA[$F{estado}]]></keyExpression>
+					<valueExpression><![CDATA[$F{total_medicos}]]></valueExpression>
+					<labelExpression><![CDATA[$F{estado} + " (" + $F{total_medicos} + ")"]]></labelExpression>
+				</series>
+			</dataset>
+			<plot>
+				<itemLabel/>
+			</plot>
+		</element>
+	</pageHeader>
+</jasperReport>
