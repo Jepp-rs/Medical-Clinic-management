@@ -4,7 +4,10 @@ import com.clinicamedica.modelo.Cita;
 import com.clinicamedica.modelo.CitaDAO;
 import com.clinicamedica.modelo.Medico;
 import com.clinicamedica.modelo.Paciente;
+import com.clinicamedica.vista.frame_CEBPacientes;
 import com.clinicamedica.vista.frame_CEBTurnos;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -187,8 +190,7 @@ public class ControladorCEBTurnos {
                 ? actual.getPaciente()
                 : dao.buscarPacientePorNombre(pNom, pApe);
         if (d.paciente == null) {
-            rechazar("No existe el paciente " + pNom + " " + pApe
-                    + ".\nRegistralo primero en la pestaña Pacientes.", vista.getTextoPacienteNombre());
+            ofrecerAltaPaciente(pNom, pApe);
             return null;
         }
 
@@ -232,6 +234,32 @@ public class ControladorCEBTurnos {
     }
 
     // ---------- Auxiliares ----------
+
+    // Avisa que el paciente no existe y, si el usuario quiere, abre el alta con nombre y apellido ya escritos
+    private void ofrecerAltaPaciente(String nombre, String apellido) {
+        Object[] opciones = {"Sí, cargarlo", "No"};
+        int r = JOptionPane.showOptionDialog(vista,
+                "El paciente " + nombre + " " + apellido + " no está registrado.\n¿Desea cargarlo ahora?",
+                "Paciente no registrado", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE,
+                null, opciones, opciones[0]);
+        if (r != 0) {
+            vista.getTextoPacienteNombre().requestFocusInWindow();
+            return;
+        }
+
+        frame_CEBPacientes ceb = new frame_CEBPacientes();
+        new ControladorCEBPacientes(ceb, null, () -> { });
+        ceb.getTextoNombre().setText(nombre);
+        ceb.getTextoApellido().setText(apellido);
+        ceb.pack();
+        ceb.setLocationRelativeTo(vista);
+        ceb.addWindowListener(new WindowAdapter() {
+            @Override public void windowClosed(WindowEvent e) {
+                vista.toFront();   // al terminar, se vuelve al turno para apretar CARGAR
+            }
+        });
+        ceb.setVisible(true);
+    }
 
     private static boolean igual(String a, String b) {
         return b != null && a.equalsIgnoreCase(Validador.normalizar(b));
