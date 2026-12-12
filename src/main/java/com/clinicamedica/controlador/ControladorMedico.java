@@ -2,6 +2,7 @@ package com.clinicamedica.controlador;
 
 import com.clinicamedica.modelo.Medico;
 import com.clinicamedica.modelo.MedicoDAO;
+import com.clinicamedica.modelo.SugerenciaDAO.Campo;
 import com.clinicamedica.vista.frame_CEBMedicos;
 import com.clinicamedica.vista.panel_Medicos;
 import java.awt.event.ActionListener;
@@ -11,7 +12,9 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import javax.swing.JOptionPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
@@ -47,11 +50,31 @@ public class ControladorMedico {
         // Filtros de escritura en los campos de texto
         Validador.soloLetras(vista.getBuscaMedNombre(), Validador.MAX_NOMBRE);
         Validador.soloLetras(vista.getBuscarMedApellido(), Validador.MAX_NOMBRE);
-        // Si tenés un getter para MAT., por ejemplo getBuscarMedMatricula():
-        // Validador.alfanumerico / longitud si corresponde
+        if (vista.getBuscarMedMatricula() != null) {
+            Validador.codigo(vista.getBuscarMedMatricula(), Validador.MAX_MATRICULA);
+            vista.getBuscarMedMatricula().setToolTipText("Matrícula (letras sin tilde, números o guion)");
+        }
 
         vista.getBuscaMedNombre().setToolTipText("Nombre (solo letras)");
         vista.getBuscarMedApellido().setToolTipText("Apellido (solo letras)");
+
+        // Autocompletado en cascada: cada casilla solo ofrece valores de médicos que cumplen con lo
+        // ya escrito en las otras y con lo elegido en los combos de especialidad, horario y estado
+        AutocompletadoCampos.grupo()
+                .campo(vista.getBuscaMedNombre(),   Campo.MED_NOMBRE)
+                .campo(vista.getBuscarMedApellido(), Campo.MED_APELLIDO)
+                .campo(vista.getBuscarMedMatricula(), Campo.MED_MATRICULA)
+                .conCondiciones(() -> {
+                    Map<Campo, String> c = new EnumMap<>(Campo.class);
+                    AutocompletadoCampos.agregar(c, Campo.MED_ESPECIALIDAD,
+                            AutocompletadoCampos.valorCombo(vista.getBuscarMedEspecialidad().getSelectedItem()));
+                    AutocompletadoCampos.agregar(c, Campo.MED_TURNO,
+                            AutocompletadoCampos.valorCombo(vista.getBuscarMedTurnos().getSelectedItem()));
+                    AutocompletadoCampos.agregar(c, Campo.MED_ESTADO,
+                            AutocompletadoCampos.valorCombo(vista.getBuscarMedEstado().getSelectedItem()));
+                    return c;
+                })
+                .activar();
 
         // Buscar con el botón o con Enter en los campos de texto
         ActionListener buscar = e -> refrescar();

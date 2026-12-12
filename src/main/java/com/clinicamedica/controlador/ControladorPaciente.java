@@ -2,6 +2,7 @@ package com.clinicamedica.controlador;
 
 import com.clinicamedica.modelo.Paciente;
 import com.clinicamedica.modelo.PacienteDAO;
+import com.clinicamedica.modelo.SugerenciaDAO.Campo;
 import com.clinicamedica.vista.frame_CEBPacientes;
 import com.clinicamedica.vista.panel_Pacientes;
 import java.awt.event.ActionListener;
@@ -11,7 +12,9 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import javax.swing.JOptionPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
@@ -24,9 +27,8 @@ public class ControladorPaciente {
     private final panel_Pacientes vista;
     private final PacienteDAO dao = new PacienteDAO();
 
-    // Pacientes que se ven en la tabla, en el mismo orden que las filas
     private final List<Paciente> filas = new ArrayList<>();
-    private frame_CEBPacientes formulario;   // ventana de gestión abierta (si hay)
+    private frame_CEBPacientes formulario;
 
     private final DefaultTableModel modelo = new DefaultTableModel(
             new String[]{"DNI", "NOMBRE", "APELLIDO", "GRUPO SANGUÍNEO", "CORREO", "TELÉFONO", "OBRA SOCIAL"}, 0) {
@@ -40,18 +42,29 @@ public class ControladorPaciente {
         tabla.setModel(modelo);
         tabla.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 
-        // Filtros de escritura en los campos de búsqueda
         Validador.soloLetras(vista.getBuscarPacNombre(), Validador.MAX_NOMBRE);
         Validador.soloLetras(vista.getBuscarPacApellido(), Validador.MAX_NOMBRE);
-        Validador.soloDigitos(vista.getBuscarPacDNI(), Validador.MAX_DNI);
+        Validador.documento(vista.getBuscarPacDNI());
         Validador.grupoSanguineo(vista.getBuscarPacGrupoSanguineo());
 
         vista.getBuscarPacNombre().setToolTipText("Nombre (solo letras)");
         vista.getBuscarPacApellido().setToolTipText("Apellido (solo letras)");
-        vista.getBuscarPacDNI().setToolTipText("DNI (solo números)");
+        vista.getBuscarPacDNI().setToolTipText("DNI o documento extranjero (letras y números)");
         vista.getBuscarPacGrupoSanguineo().setToolTipText("Grupo Sanguineo");
 
-        // Buscar con el botón o con Enter en cualquier campo
+        AutocompletadoCampos.grupo()
+                .campo(vista.getBuscarPacNombre(),         Campo.PAC_NOMBRE)
+                .campo(vista.getBuscarPacApellido(),       Campo.PAC_APELLIDO)
+                .campo(vista.getBuscarPacDNI(),            Campo.PAC_DOCUMENTO)
+                .campo(vista.getBuscarPacGrupoSanguineo(), Campo.PAC_GRUPO)
+                .conCondiciones(() -> {
+                    Map<Campo, String> c = new EnumMap<>(Campo.class);
+                    AutocompletadoCampos.agregar(c, Campo.PAC_OBRA_SOCIAL,
+                            AutocompletadoCampos.valorCombo(vista.getIObraSeleccionada()));
+                    return c;
+                })
+                .activar();
+
         ActionListener buscar = e -> refrescar();
         vista.getBotonBuscar().addActionListener(buscar);
         for (JTextField f : new JTextField[]{vista.getBuscarPacNombre(), vista.getBuscarPacApellido(),
@@ -61,7 +74,6 @@ public class ControladorPaciente {
 
         vista.getBotonNuevoPaciente().addActionListener(e -> abrirFormulario(null));
 
-        // Click en una fila: abre la gestión con los datos de ese paciente
         tabla.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
@@ -77,7 +89,7 @@ public class ControladorPaciente {
     }
 
     private void abrirFormulario(Paciente paciente) {
-        if (formulario != null) formulario.dispose();    // una sola ventana de gestión a la vez
+        if (formulario != null) formulario.dispose();
 
         frame_CEBPacientes ceb = new frame_CEBPacientes();
         new ControladorCEBPacientes(ceb, paciente, this::refrescar);
@@ -94,13 +106,12 @@ public class ControladorPaciente {
         ceb.toFront();
     }
 
-    // Recarga la tabla aplicando los filtros de búsqueda (vacíos = sin filtro)
     public void refrescar() {
         try {
             String nomFiltro = vista.getBuscarPacNombre().getText();
             String apeFiltro = vista.getBuscarPacApellido().getText();
-            String dniFiltro = vista.getBuscarPacDNI().getText();
-            String telFiltro = vista.getBuscarPacGrupoSanguineo().getText();
+            String dniFiltro = Validador.normalizarDocumento(vista.getBuscarPacDNI().getText());
+            String grupoFiltro = vista.getBuscarPacGrupoSanguineo().getText();
             String obraFiltro = vista.getIObraSeleccionada();
 
             List<Paciente> pacientes = dao.listarTodos();
@@ -111,7 +122,7 @@ public class ControladorPaciente {
                 if (!Validador.coincide(p.getDni(), dniFiltro)) continue;
                 if (!Validador.coincide(p.getNombre(), nomFiltro)) continue;
                 if (!Validador.coincide(p.getApellido(), apeFiltro)) continue;
-                if (!Validador.coincide(p.getTelefono(), telFiltro)) continue;
+                if (!Validador.coincide(p.getGrupoSanguineo(), grupoFiltro)) continue;
                 if (!coincideObraSocial(p.getObraSocial(), obraFiltro)) continue;
 
                 filas.add(p);

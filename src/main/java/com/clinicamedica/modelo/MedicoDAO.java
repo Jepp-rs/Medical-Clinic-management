@@ -39,6 +39,24 @@ public class MedicoDAO {
         "FROM medicos m INNER JOIN especialidades e ON m.id_especialidad = e.id_especialidad " +
         "ORDER BY m.apellido, m.nombre";
 
+    private static final String SQL_BUSCAR_ESPECIALIDAD =
+        "SELECT id_especialidad FROM especialidades WHERE nombre = ?";
+
+    /** Id de la especialidad con ese nombre (sin distinguir mayúsculas ni tildes), o null si no existe. */
+    public Integer buscarIdEspecialidad(String nombre) throws SQLException {
+        try (Connection con = ConexionSQL.getConexion();
+             PreparedStatement stmt = con.prepareStatement(SQL_BUSCAR_ESPECIALIDAD)) {
+
+            stmt.setString(1, nombre);
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1);
+                }
+            }
+        }
+        return null;
+    }
+
     public boolean insertar(Medico m) throws SQLException {
         try (Connection con = ConexionSQL.getConexion();
              PreparedStatement stmt = con.prepareStatement(SQL_INSERTAR, Statement.RETURN_GENERATED_KEYS)) {

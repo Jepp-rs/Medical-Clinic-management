@@ -2,16 +2,14 @@ package com.clinicamedica.controlador;
 
 import com.clinicamedica.modelo.Paciente;
 import com.clinicamedica.modelo.PacienteDAO;
+import com.clinicamedica.modelo.SugerenciaDAO.Campo;
 import com.clinicamedica.vista.frame_CEBPacientes;
 import java.sql.SQLException;
 import java.sql.SQLIntegrityConstraintViolationException;
+import java.util.List;
+import javax.swing.JComboBox;
 import javax.swing.JOptionPane;
 
-/**
- * Formulario de gestión de un paciente.
- *  - actual == null  -> modo ALTA: solo se puede CARGAR.
- *  - actual != null  -> modo EDICIÓN: campos cargados, se puede EDITAR o BORRAR.
- */
 public class ControladorCEBPacientes {
 
     private final frame_CEBPacientes vista;
@@ -24,8 +22,9 @@ public class ControladorCEBPacientes {
         this.actual = actual;
         this.alCambiar = alCambiar;
 
-        if (actual != null) volcar(actual);       // primero los datos...
-        configurarCampos();                       // ...y después los filtros
+        configurarObraSocial();                  
+        if (actual != null) volcar(actual);       
+        configurarCampos();                       
         configurarBotones();
 
         vista.getBotonCargarPaciente().addActionListener(e -> cargar());
@@ -33,7 +32,21 @@ public class ControladorCEBPacientes {
         vista.getBotonBorrarPaciente().addActionListener(e -> borrar());
     }
 
-    // ---------- Preparación ----------
+    //Preparación
+
+    private void configurarObraSocial() {
+        @SuppressWarnings("unchecked")
+        JComboBox<String> combo = vista.getObraSocial();
+        if (combo == null) return;
+
+        combo.removeAllItems();
+        combo.addItem("Particular");
+        combo.addItem("OSDE");
+        combo.addItem("PAMI");
+        combo.addItem("GALENO");
+        combo.addItem("SWISS MEDICAL");
+
+    }
 
     private void volcar(Paciente p) {
         vista.setTitle("Paciente: " + p.getNombre() + " " + p.getApellido());
@@ -43,6 +56,31 @@ public class ControladorCEBPacientes {
         vista.getTextoTelefono().setText(p.getTelefono());
         vista.getTextoCorreo().setText(p.getCorreo());
         vista.getTextoGrupoSanguineo().setText(p.getGrupoSanguineo());
+        seleccionarObraSocial(p);
+    }
+
+    private void seleccionarObraSocial(Paciente p) {
+        @SuppressWarnings("unchecked")
+        JComboBox<String> combo = vista.getObraSocial();
+        if (combo == null || p == null) return;
+
+        String osActual = p.getObraSocial();
+        if (osActual == null || osActual.isBlank()) {
+            if (combo.getItemCount() > 0) combo.setSelectedIndex(0);
+            return;
+        }
+
+        String objetivo = osActual.trim();
+        for (int i = 0; i < combo.getItemCount(); i++) {
+            String item = combo.getItemAt(i);
+            if (item != null && item.equalsIgnoreCase(objetivo)) {
+                combo.setSelectedIndex(i);
+                return;
+            }
+        }
+
+        combo.addItem(objetivo);
+        combo.setSelectedItem(objetivo);
     }
 
     private void configurarCampos() {
@@ -50,17 +88,29 @@ public class ControladorCEBPacientes {
 
         Validador.soloLetras(vista.getTextoNombre(), Validador.MAX_NOMBRE);
         Validador.soloLetras(vista.getTextoApellido(), Validador.MAX_NOMBRE);
-        Validador.soloDigitos(vista.getTextoDni(), Validador.MAX_DNI);
+        Validador.documento(vista.getTextoDni());
         Validador.telefono(vista.getTextoTelefono(), Validador.MAX_TELEFONO);
         Validador.sinEspacios(vista.getTextoCorreo(), Validador.MAX_CORREO);
         Validador.grupoSanguineo(vista.getTextoGrupoSanguineo());
 
         vista.getTextoNombre().setToolTipText("Solo letras");
         vista.getTextoApellido().setToolTipText("Solo letras");
-        vista.getTextoDni().setToolTipText("7 u 8 números, sin puntos");
+        vista.getTextoDni().setToolTipText("DNI o documento extranjero (pasaporte, cédula...): "
+                + Validador.MIN_DOCUMENTO + " a " + Validador.MAX_DOCUMENTO
+                + " letras y números. Puntos y guiones se ignoran");
         vista.getTextoTelefono().setToolTipText("Entre 8 y 15 números");
         vista.getTextoCorreo().setToolTipText("Ej: nombre@dominio.com (opcional)");
         vista.getTextoGrupoSanguineo().setToolTipText("A+, A-, B+, B-, AB+, AB-, O+ u O- (opcional)");
+
+        AutocompletadoCampos.grupo()
+                .campo(vista.getTextoNombre(),   Campo.PAC_NOMBRE)
+                .campo(vista.getTextoApellido(), Campo.PAC_APELLIDO)
+                .campo(vista.getTextoDni(),      Campo.PAC_DOCUMENTO)
+                .campo(vista.getTextoTelefono(), Campo.PAC_TELEFONO)
+                .excluyendo(() -> actual != null ? actual.getIdPaciente() : null)
+                .activar();
+        AutocompletadoCampos.dominiosCorreo(vista.getTextoCorreo());
+        AutocompletadoCampos.gruposSanguineos(vista.getTextoGrupoSanguineo());
     }
 
     private void configurarBotones() {
@@ -70,7 +120,7 @@ public class ControladorCEBPacientes {
         vista.getBotonBorrarPaciente().setEnabled(edicion);
     }
 
-    // ---------- Acciones ----------
+    //Acciones
 
     private void cargar() {
         try {
@@ -122,30 +172,28 @@ public class ControladorCEBPacientes {
         }
     }
 
-    // ---------- Lectura y validación ----------
+    //Lectura y validación
 
-    // Devuelve el paciente listo para guardar, o null (avisando) si hay algún problema
     private Paciente leerFormulario() throws SQLException {
         if (Validador.hayErrores(vista,
                 Validador.nombre(vista.getTextoNombre(), "Nombre", true),
                 Validador.nombre(vista.getTextoApellido(), "Apellido", true),
-                Validador.dni(vista.getTextoDni(), true),
+                Validador.documento(vista.getTextoDni(), true),
                 Validador.telefono(vista.getTextoTelefono(), false),
                 Validador.correo(vista.getTextoCorreo(), false),
                 Validador.grupoSanguineo(vista.getTextoGrupoSanguineo(), false))) {
             return null;
         }
 
-        String dni = vista.getTextoDni().getText().trim();
+        String dni = Validador.normalizarDocumento(vista.getTextoDni().getText());
 
-        // El DNI no puede pertenecer a otro paciente
         Paciente conEseDni = dao.buscarPorDni(dni);
         boolean esOtro = conEseDni != null
                 && (actual == null || conEseDni.getIdPaciente() != actual.getIdPaciente());
         if (esOtro) {
             JOptionPane.showMessageDialog(vista,
-                    "Ya existe un paciente con ese DNI: " + conEseDni.getNombre() + " " + conEseDni.getApellido() + ".",
-                    "DNI repetido", JOptionPane.WARNING_MESSAGE);
+                    "Ya existe un paciente con ese documento: " + conEseDni.getNombre() + " " + conEseDni.getApellido() + ".",
+                    "Documento repetido", JOptionPane.WARNING_MESSAGE);
             vista.getTextoDni().requestFocusInWindow();
             vista.getTextoDni().selectAll();
             return null;
@@ -159,8 +207,13 @@ public class ControladorCEBPacientes {
         p.setCorreo(vista.getTextoCorreo().getText().trim());
         p.setGrupoSanguineo(vista.getTextoGrupoSanguineo().getText().trim().toUpperCase());
 
-        // Al editar se conservan los datos que este formulario no muestra
-        // (antes se perdían: fecha de nacimiento, peso y altura quedaban en blanco)
+        if (vista.getObraSocial() != null) {
+            Object seleccionada = vista.getObraSocial().getSelectedItem();
+            String obraSocialTexto = seleccionada != null ? seleccionada.toString().trim() : "";
+            // TODO: reemplazá setObraSocial por el setter real de texto en Paciente
+            p.setObraSocial(obraSocialTexto);
+        }
+
         if (actual != null) {
             p.setIdPaciente(actual.getIdPaciente());
             p.setFechaNacimiento(actual.getFechaNacimiento());

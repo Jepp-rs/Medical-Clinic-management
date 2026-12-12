@@ -1,4 +1,5 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 # Compiled class file
 *.class
 
@@ -29,3 +30,28 @@ dist/
 nbproject/private/
 *.class
 >>>>>>> e96c810 (CLINICA V1.2)
+=======
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# NetBeans / IDE
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+.DS_Store
+
+# Entorno / credenciales locales (si usas .env o archivos sensibles)
+*.log
+.env
+>>>>>>> 0240e16 (Initial commit: Java Swing clinic management system with Maven and MariaDB)

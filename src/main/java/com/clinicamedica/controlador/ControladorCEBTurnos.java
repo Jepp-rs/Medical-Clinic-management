@@ -4,6 +4,7 @@ import com.clinicamedica.modelo.Cita;
 import com.clinicamedica.modelo.CitaDAO;
 import com.clinicamedica.modelo.Medico;
 import com.clinicamedica.modelo.Paciente;
+import com.clinicamedica.modelo.SugerenciaDAO.Campo;
 import com.clinicamedica.vista.frame_CEBPacientes;
 import com.clinicamedica.vista.frame_CEBTurnos;
 import java.awt.event.WindowAdapter;
@@ -33,8 +34,8 @@ public class ControladorCEBTurnos {
         this.actual = actual;
         this.alCambiar = alCambiar;
 
-        if (actual != null) volcar(actual);       // primero los datos...
-        configurarCampos();                       // ...y después los filtros
+        if (actual != null) volcar(actual);   
+        configurarCampos();                      
         configurarBotones();
 
         vista.getBotonCargarTurno().addActionListener(e -> cargar());
@@ -42,7 +43,7 @@ public class ControladorCEBTurnos {
         vista.getBotonBorrarTurno().addActionListener(e -> borrar());
     }
 
-    // ---------- Preparación ----------
+    //  Preparación 
 
     private void volcar(Cita c) {
         vista.setTitle("Turno de " + c.getPaciente().getNombre() + " " + c.getPaciente().getApellido());
@@ -66,13 +67,14 @@ public class ControladorCEBTurnos {
         vista.getTextoMedicoNombre().setToolTipText("Nombre de un médico ya registrado");
         vista.getTextoMedicoApellido().setToolTipText("Apellido de un médico ya registrado");
 
-        // Autocompletado: el apellido se filtra por el nombre ya escrito (si coincide con alguno)
-        new Autocompletar(vista.getTextoPacienteNombre(),   dao::sugerirNombresPaciente);
-        new Autocompletar(vista.getTextoPacienteApellido(),
-                p -> dao.sugerirApellidosPaciente(p, vista.getTextoPacienteNombre().getText().trim()));
-        new Autocompletar(vista.getTextoMedicoNombre(),     dao::sugerirNombresMedico);
-        new Autocompletar(vista.getTextoMedicoApellido(),
-                p -> dao.sugerirApellidosMedico(p, vista.getTextoMedicoNombre().getText().trim()));
+        AutocompletadoCampos.grupo()
+                .campo(vista.getTextoPacienteNombre(),   Campo.PAC_NOMBRE)
+                .campo(vista.getTextoPacienteApellido(), Campo.PAC_APELLIDO)
+                .activar();
+        AutocompletadoCampos.grupo()
+                .campo(vista.getTextoMedicoNombre(),   Campo.MED_NOMBRE)
+                .campo(vista.getTextoMedicoApellido(), Campo.MED_APELLIDO)
+                .activar();
     }
 
     private void configurarBotones() {
@@ -82,7 +84,7 @@ public class ControladorCEBTurnos {
         vista.getBotonBorrarTurno().setEnabled(edicion);
     }
 
-    // ---------- Acciones ----------
+    //  Acciones 
 
     private void cargar() {
         try {
@@ -106,7 +108,7 @@ public class ControladorCEBTurnos {
         }
     }
 
-    // Modifica exactamente el turno seleccionado (paciente, médico, fecha y hora); conserva su estado
+    // Modifica el turno seleccionado
     private void editar() {
         try {
             Datos d = leerFormulario();
@@ -149,13 +151,13 @@ public class ControladorCEBTurnos {
         }
     }
 
-    // ---------- Lectura y validación ----------
+    // Lectura y validación
 
     private static class Datos {
         Paciente paciente; Medico medico; LocalDate fecha; LocalTime hora;
     }
 
-    // Lee y valida el formulario; devuelve null (y avisa) si hay algún problema
+    // Lee y valida el formulari
     private Datos leerFormulario() throws SQLException {
         if (Validador.hayErrores(vista,
                 Validador.nombre(vista.getTextoPacienteNombre(), "Nombre del paciente", true),
@@ -183,8 +185,6 @@ public class ControladorCEBTurnos {
         String mNom = Validador.normalizar(vista.getTextoMedicoNombre().getText());
         String mApe = Validador.normalizar(vista.getTextoMedicoApellido().getText());
 
-        // Si no se tocaron los nombres se reutiliza el paciente/médico del turno (por id),
-        // así no se confunde con un homónimo. Solo se busca por nombre si cambiaron.
         d.paciente = (actual != null && igual(pNom, actual.getPaciente().getNombre())
                                      && igual(pApe, actual.getPaciente().getApellido()))
                 ? actual.getPaciente()
@@ -204,7 +204,7 @@ public class ControladorCEBTurnos {
             return null;
         }
 
-        // No se agenda en el pasado (al editar solo se controla si cambió la fecha u hora)
+        // No se agenda en el pasado
         boolean cambioHorario = actual == null
                 || !d.fecha.equals(actual.getFecha())
                 || !mismaHora(d.hora, actual.getHora());
@@ -233,8 +233,6 @@ public class ControladorCEBTurnos {
         return d;
     }
 
-    // ---------- Auxiliares ----------
-
     // Avisa que el paciente no existe y, si el usuario quiere, abre el alta con nombre y apellido ya escritos
     private void ofrecerAltaPaciente(String nombre, String apellido) {
         Object[] opciones = {"Sí, cargarlo", "No"};
@@ -255,7 +253,7 @@ public class ControladorCEBTurnos {
         ceb.setLocationRelativeTo(vista);
         ceb.addWindowListener(new WindowAdapter() {
             @Override public void windowClosed(WindowEvent e) {
-                vista.toFront();   // al terminar, se vuelve al turno para apretar CARGAR
+                vista.toFront(); 
             }
         });
         ceb.setVisible(true);

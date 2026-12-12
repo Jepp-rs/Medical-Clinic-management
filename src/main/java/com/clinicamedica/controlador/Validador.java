@@ -8,6 +8,7 @@ import java.time.LocalTime;
 import java.time.format.ResolverStyle;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.List;
 import java.util.Set;
 import java.util.function.IntPredicate;
 import java.util.regex.Pattern;
@@ -32,33 +33,48 @@ public final class Validador {
 
     // ---------- Largos máximos (ajustalos al tamaño de tus columnas en la base) ----------
     public static final int MAX_NOMBRE = 50;
-    public static final int MAX_DNI = 8;
+    /** Documento de identidad: DNI argentino (7-8 dígitos), pasaporte, cédula, CURP (18), etc. */
+    public static final int MAX_DOCUMENTO = 20;
+    public static final int MIN_DOCUMENTO = 5;
+    /** Se mantiene por compatibilidad: antes el DNI era de 8 dígitos como máximo. */
+    public static final int MAX_DNI = MAX_DOCUMENTO;
     public static final int MAX_TELEFONO = 20;
     public static final int MAX_CORREO = 100;
     public static final int MAX_GRUPO = 3;
     public static final int MAX_MATRICULA = 15;
     public static final int MAX_ESPECIALIDAD = 50;
 
-    private static final Pattern NOMBRE = Pattern.compile("^\\p{L}+(?:[ '\\-]\\p{L}+)*$");
-    private static final Pattern DNI = Pattern.compile("^\\d{7,8}$");
+    // Letras de cualquier alfabeto (con sus tildes, también si vienen "sueltas"), separadas por
+    // espacio, apóstrofe (' o ’), guion o punto: "María José", "O'Brien", "Jean-Luc", "Jr."
+    private static final Pattern NOMBRE = Pattern.compile(
+            "^(?:\\p{L}\\p{M}*)+\\.?(?:[ '’\\-](?:\\p{L}\\p{M}*)+\\.?)*$");
+    // Documento ya normalizado (sin puntos, guiones ni espacios): letras A-Z y números, al menos un número
+    private static final Pattern DOCUMENTO = Pattern.compile("^(?=.*\\d)[A-Z0-9]{" + MIN_DOCUMENTO + "," + MAX_DOCUMENTO + "}$");
     private static final Pattern TELEFONO = Pattern.compile("^[0-9+()\\- ]+$");
     private static final Pattern MATRICULA = Pattern.compile("^[A-Z0-9\\-]{3,15}$");
     private static final Pattern CORREO = Pattern.compile(
             "^[A-Za-z0-9._%+\\-]+@[A-Za-z0-9\\-]+(?:\\.[A-Za-z0-9\\-]+)*\\.[A-Za-z]{2,}$");
-    private static final Set<String> GRUPOS = Set.of("A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-");
+    public static final List<String> GRUPOS_SANGUINEOS = List.of("A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-");
+    private static final Set<String> GRUPOS = Set.copyOf(GRUPOS_SANGUINEOS);
 
     /** Resultado de una validación fallida: qué campo y qué decirle al usuario. */
     public record Falla(JTextComponent campo, String mensaje) {}
 
 
-    /** Letras (con tildes y ñ), espacio, apóstrofe y guion. Para nombres, apellidos, especialidad. */
+    /** Letras de cualquier alfabeto (con tildes y ñ), espacio, apóstrofe, guion y punto. Para nombres, apellidos, especialidad. */
     public static void soloLetras(JTextComponent c, int max) {
-        restringir(c, ch -> Character.isLetter(ch) || ch == ' ' || ch == '\'' || ch == '-', max, false);
+        restringir(c, ch -> Character.isLetter(ch) || Character.getType(ch) == Character.NON_SPACING_MARK
+                || ch == ' ' || ch == '\'' || ch == '\u2019' || ch == '-' || ch == '.', max, false);
     }
 
-    /** Solo dígitos. Para DNI. */
+    /** Solo dígitos. */
     public static void soloDigitos(JTextComponent c, int max) {
         restringir(c, Character::isDigit, max, false);
+    }
+
+    public static void documento(JTextComponent c) {
+        restringir(c, ch -> (ch < 128 && Character.isLetterOrDigit(ch)) || ch == '.' || ch == '-' || ch == ' ',
+                MAX_DOCUMENTO + 8, true);
     }
 
     /** Dígitos, espacio, + - ( ). Para teléfonos. */
@@ -131,10 +147,6 @@ public final class Validador {
         });
     }
 
-    // =====================================================================
-    //  2) VALIDACIONES AL GUARDAR
-    // =====================================================================
-
     public static Falla nombre(JTextComponent c, String etiqueta, boolean obligatorio) {
         return texto(c, etiqueta, obligatorio, 2, MAX_NOMBRE, NOMBRE,
                 "solo admite letras (sin números ni símbolos)");
@@ -145,13 +157,21 @@ public final class Validador {
                 "solo admite letras (sin números ni símbolos)");
     }
 
-    public static Falla dni(JTextComponent c, boolean obligatorio) {
-        String v = c.getText().trim();
-        if (v.isEmpty()) return obligatorio ? new Falla(c, "Completá el DNI.") : null;
-        if (!DNI.matcher(v).matches()) {
-            return new Falla(c, "El DNI debe tener solo números (7 u 8 dígitos).");
+    /** Valida el documento de identidad (DNI argentino o de cualquier otro país). */
+    public static Falla documento(JTextComponent c, boolean obligatorio) {
+        String v = normalizarDocumento(c.getText());
+        if (v.isEmpty()) return obligatorio ? new Falla(c, "Completá el documento (DNI, pasaporte, etc.).") : null;
+        if (!DOCUMENTO.matcher(v).matches()) {
+            return new Falla(c, "El documento debe tener entre " + MIN_DOCUMENTO + " y " + MAX_DOCUMENTO
+                    + " caracteres, solo letras sin tilde y números (con al menos un número).\n"
+                    + "Los puntos, guiones y espacios se ignoran: 30.123.456 equivale a 30123456.");
         }
         return null;
+    }
+
+    /** Se mantiene por compatibilidad con el nombre anterior. */
+    public static Falla dni(JTextComponent c, boolean obligatorio) {
+        return documento(c, obligatorio);
     }
 
     public static Falla telefono(JTextComponent c, boolean obligatorio) {
@@ -215,7 +235,8 @@ public final class Validador {
                                int min, int max, Pattern patron, String reglaFormato) {
         String v = normalizar(c.getText());
         if (v.isEmpty()) return obligatorio ? new Falla(c, "Completá el campo " + etiqueta + ".") : null;
-        if (v.length() < min) {
+        // En chino, japonés y coreano un nombre o apellido puede tener un solo carácter (李, 王, 金...)
+        if (v.codePointCount(0, v.length()) < min && !esIdeograma(v)) {
             return new Falla(c, "El campo " + etiqueta + " debe tener al menos " + min + " letras.");
         }
         if (v.length() > max) {
@@ -225,6 +246,14 @@ public final class Validador {
             return new Falla(c, "El campo " + etiqueta + " " + reglaFormato + ".");
         }
         return null;
+    }
+
+    private static boolean esIdeograma(String v) {
+        return v.codePoints().anyMatch(cp -> {
+            Character.UnicodeScript e = Character.UnicodeScript.of(cp);
+            return e == Character.UnicodeScript.HAN || e == Character.UnicodeScript.HANGUL
+                    || e == Character.UnicodeScript.HIRAGANA || e == Character.UnicodeScript.KATAKANA;
+        });
     }
 
     /** Muestra el primer error (si hay), pone el foco en el campo y devuelve true. */
@@ -242,7 +271,15 @@ public final class Validador {
 
     /** Quita espacios de los costados y junta espacios repetidos: "  Ana   María " -> "Ana María". */
     public static String normalizar(String s) {
-        return s == null ? "" : s.trim().replaceAll("\\s+", " ");
+        return s == null ? "" : Normalizer.normalize(s, Normalizer.Form.NFC).trim().replaceAll("\\s+", " ");
+    }
+
+    /**
+     * Forma única de guardar y comparar un documento: mayúsculas y sin puntos, guiones ni espacios.
+     * "30.123.456" -> "30123456"; "x-1234567-l" -> "X1234567L".
+     */
+    public static String normalizarDocumento(String s) {
+        return s == null ? "" : s.replaceAll("[\\s.\\-]", "").toUpperCase(java.util.Locale.ROOT);
     }
 
     /** Devuelve la fecha o null si el texto no es una fecha válida. */

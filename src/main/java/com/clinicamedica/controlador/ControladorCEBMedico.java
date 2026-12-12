@@ -3,6 +3,7 @@ package com.clinicamedica.controlador;
 import com.clinicamedica.modelo.Especialidades;
 import com.clinicamedica.modelo.Medico;
 import com.clinicamedica.modelo.MedicoDAO;
+import com.clinicamedica.modelo.SugerenciaDAO.Campo;
 import com.clinicamedica.vista.frame_CEBMedicos;
 import java.sql.SQLException;
 import java.sql.SQLIntegrityConstraintViolationException;
@@ -53,9 +54,8 @@ public class ControladorCEBMedico {
         vista.getMedicoNombre().setText(m.getNombre());
         vista.getMedicoApellido().setText(m.getApellido());
         
-        // Seleccionar en el ComboBox la especialidad correspondiente al ID del médico
-        // selectItemByEspecialidadId(m.getIdEspecialidad());
-        
+        vista.getMedicoEspecialidad().setText(m.getEspecialidad());
+
         vista.getMedicoMatricula().setText(m.getMatricula());
         vista.getMedicoTelefono().setText(m.getTelefono());
         vista.getMedicoCorreo().setText(m.getCorreo());
@@ -66,15 +66,29 @@ public class ControladorCEBMedico {
 
         Validador.soloLetras(vista.getMedicoNombre(), Validador.MAX_NOMBRE);
         Validador.soloLetras(vista.getMedicoApellido(), Validador.MAX_NOMBRE);
+        Validador.soloLetras(vista.getMedicoEspecialidad(), Validador.MAX_ESPECIALIDAD);
         Validador.codigo(vista.getMedicoMatricula(), Validador.MAX_MATRICULA);
         Validador.telefono(vista.getMedicoTelefono(), Validador.MAX_TELEFONO);
         Validador.sinEspacios(vista.getMedicoCorreo(), Validador.MAX_CORREO);
 
         vista.getMedicoNombre().setToolTipText("Solo letras");
         vista.getMedicoApellido().setToolTipText("Solo letras");
+        vista.getMedicoEspecialidad().setToolTipText("Una especialidad ya registrada (elegila de la lista)");
         vista.getMedicoMatricula().setToolTipText("3 a 15 caracteres: letras, números o guion");
         vista.getMedicoTelefono().setToolTipText("Entre 8 y 15 números (opcional)");
         vista.getMedicoCorreo().setToolTipText("Ej: nombre@dominio.com (opcional)");
+
+        // Autocompletado. Nombre, apellido, matrícula y teléfono se condicionan entre sí (sirven para
+        // reconocer si el médico ya está cargado); la especialidad y el correo son independientes.
+        AutocompletadoCampos.grupo()
+                .campo(vista.getMedicoNombre(),    Campo.MED_NOMBRE)
+                .campo(vista.getMedicoApellido(),  Campo.MED_APELLIDO)
+                .campo(vista.getMedicoMatricula(), Campo.MED_MATRICULA)
+                .campo(vista.getMedicoTelefono(),  Campo.MED_TELEFONO)
+                .excluyendo(() -> actual != null ? actual.getIdMedico() : null)
+                .activar();
+        AutocompletadoCampos.especialidades(vista.getMedicoEspecialidad());
+        AutocompletadoCampos.dominiosCorreo(vista.getMedicoCorreo());
     }
 
     private void configurarBotones() {
@@ -142,6 +156,7 @@ public class ControladorCEBMedico {
         if (Validador.hayErrores(vista,
                 Validador.nombre(vista.getMedicoNombre(), "Nombre", true),
                 Validador.nombre(vista.getMedicoApellido(), "Apellido", true),
+                Validador.especialidad(vista.getMedicoEspecialidad(), true),
                 Validador.matricula(vista.getMedicoMatricula(), true),
                 Validador.telefono(vista.getMedicoTelefono(), false),
                 Validador.correo(vista.getMedicoCorreo(), false))) {
@@ -164,18 +179,34 @@ public class ControladorCEBMedico {
             return null;
         }
 
+        // La especialidad tiene que ser una de las registradas
+        String especialidad = Validador.normalizar(vista.getMedicoEspecialidad().getText());
+        Integer idEspecialidad = dao.buscarIdEspecialidad(especialidad);
+        if (idEspecialidad == null) {
+            JOptionPane.showMessageDialog(vista,
+                    "La especialidad \"" + especialidad + "\" no está registrada.\n"
+                            + "Elegila de la lista que aparece al escribir.",
+                    "Especialidad inexistente", JOptionPane.WARNING_MESSAGE);
+            vista.getMedicoEspecialidad().requestFocusInWindow();
+            vista.getMedicoEspecialidad().selectAll();
+            return null;
+        }
+
         Medico m = new Medico();
         m.setNombre(Validador.normalizar(vista.getMedicoNombre().getText()));
         m.setApellido(Validador.normalizar(vista.getMedicoApellido().getText()));
-        
-        // Obtener el ID de la especialidad seleccionada en el ComboBox (ejemplo)
-        // Especialidad espSeleccionada = (Especialidad) vista.getComboEspecialidades().getSelectedItem();
-        // m.setIdEspecialidad(espSeleccionada.getIdEspecialidad());
-        
+        m.setIdEspecialidad(idEspecialidad);
+        m.setEspecialidad(especialidad);
         m.setMatricula(matricula);
         m.setTelefono(vista.getMedicoTelefono().getText().trim());
         m.setCorreo(vista.getMedicoCorreo().getText().trim());
-        if (actual != null) m.setIdMedico(actual.getIdMedico());
+        // Al editar se conservan los datos que este formulario no muestra
+        // (antes el estado volvía a ACTIVO y el turno se perdía)
+        if (actual != null) {
+            m.setIdMedico(actual.getIdMedico());
+            m.setEstado(actual.getEstado());
+            m.setTurno(actual.getTurno());
+        }
         return m;
     }
 

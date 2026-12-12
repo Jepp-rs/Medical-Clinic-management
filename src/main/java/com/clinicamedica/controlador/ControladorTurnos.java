@@ -2,6 +2,7 @@ package com.clinicamedica.controlador;
 
 import com.clinicamedica.modelo.Cita;
 import com.clinicamedica.modelo.CitaDAO;
+import com.clinicamedica.modelo.SugerenciaDAO.Campo;
 import com.clinicamedica.vista.frame_CEBTurnos;
 import com.clinicamedica.vista.panel_Citas;
 import java.awt.event.ActionListener;
@@ -50,6 +51,16 @@ public class ControladorTurnos {
         vista.getBuscarPacApellido().setToolTipText("Apellido del paciente (solo letras)");
         vista.getBuscarMedNombre().setToolTipText("Nombre del médico (solo letras)");
         vista.getBuscarMedApellido().setToolTipText("Apellido del médico (solo letras)");
+
+        // Autocompletado en cascada, por separado para el paciente y para el médico
+        AutocompletadoCampos.grupo()
+                .campo(vista.getBuscaPacNombre(),   Campo.PAC_NOMBRE)
+                .campo(vista.getBuscarPacApellido(), Campo.PAC_APELLIDO)
+                .activar();
+        AutocompletadoCampos.grupo()
+                .campo(vista.getBuscarMedNombre(),   Campo.MED_NOMBRE)
+                .campo(vista.getBuscarMedApellido(), Campo.MED_APELLIDO)
+                .activar();
 
         // Buscar con el botón o con Enter en cualquier campo
         ActionListener buscar = e -> refrescar();

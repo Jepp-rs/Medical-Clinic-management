@@ -1,6 +1,7 @@
 package com.clinicamedica.controlador;
 
 import com.clinicamedica.modelo.ConexionSQL;
+import com.clinicamedica.modelo.SugerenciaDAO.Campo;
 import com.clinicamedica.vista.panel_Historial;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -19,15 +20,20 @@ public class ControladorHistorial {
 
     private void iniciar() {
         // Configuración inicial de validaciones y componentes del panel
-        Validador.soloDigitos(vista.getHistorialDNI(), Validador.MAX_DNI);
-        vista.getHistorialDNI().setToolTipText("DNI del paciente (solo números)");
+        Validador.documento(vista.getHistorialDNI());
+        vista.getHistorialDNI().setToolTipText("DNI o documento extranjero del paciente (letras y números)");
+
+        // Al escribir el documento se ofrece a qué paciente pertenece
+        AutocompletadoCampos.grupo()
+                .campo(vista.getHistorialDNI(), Campo.PAC_DOCUMENTO)
+                .activar();
 
         // Listener del botón buscar
         vista.getBotonBuscarHistorial().addActionListener(e -> buscarHistorial());
     }
 
     private void buscarHistorial() {
-        String dni = vista.getHistorialDNI().getText().trim();
+        String dni = Validador.normalizarDocumento(vista.getHistorialDNI().getText());
 
         if (dni.isEmpty()) {
             JOptionPane.showMessageDialog(vista, 

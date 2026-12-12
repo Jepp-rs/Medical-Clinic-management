@@ -133,38 +133,7 @@ public class CitaDAO {
         return citas;
     }
     
-    // Sugerencias para el autocompletado (máximo 8). Si se pasa "nombre", el apellido se
-    // filtra por ese nombre; si con ese filtro no hay nada, se buscan todos los apellidos.
-    private List<String> sugerir(String tabla, String columna, String prefijo, String nombre) {
-        List<String> r = consultarSugerencias(tabla, columna, prefijo, nombre);
-        if (r.isEmpty() && nombre != null && !nombre.isEmpty()) {
-            r = consultarSugerencias(tabla, columna, prefijo, null);
-        }
-        return r;
-    }
-
-    private List<String> consultarSugerencias(String tabla, String columna, String prefijo, String nombre) {
-        List<String> r = new ArrayList<>();
-        boolean filtrar = nombre != null && !nombre.isEmpty();
-        String sql = "SELECT DISTINCT " + columna + " FROM " + tabla + " WHERE " + columna + " LIKE ?"
-                   + (filtrar ? " AND nombre = ?" : "") + " ORDER BY " + columna + " LIMIT 8";
-        try (Connection con = ConexionSQL.getConexion();
-             PreparedStatement stmt = con.prepareStatement(sql)) {
-            stmt.setString(1, prefijo + "%");
-            if (filtrar) stmt.setString(2, nombre);
-            try (ResultSet rs = stmt.executeQuery()) {
-                while (rs.next()) r.add(rs.getString(1));
-            }
-        } catch (SQLException ex) {
-            ex.printStackTrace();
-        }
-        return r;
-    }
-
-    public List<String> sugerirNombresPaciente(String p)   { return sugerir("pacientes", "nombre", p, null); }
-    public List<String> sugerirNombresMedico(String p)     { return sugerir("medicos", "nombre", p, null); }
-    public List<String> sugerirApellidosPaciente(String p, String nombre) { return sugerir("pacientes", "apellido", p, nombre); }
-    public List<String> sugerirApellidosMedico(String p, String nombre)   { return sugerir("medicos", "apellido", p, nombre); }
+    // El autocompletado vive ahora en SugerenciaDAO (sin "plan B": nunca sugiere combinaciones que no existen)
 
     private void setearParametros(PreparedStatement stmt, Cita c) throws SQLException {
         stmt.setDate(1, c.getFecha() != null ? Date.valueOf(c.getFecha()) : null);
